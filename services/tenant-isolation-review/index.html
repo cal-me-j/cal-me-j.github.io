@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tenant Isolation Review — Fixed-Price Postgres RLS Check</title>
+<meta name="description" content="A fixed-price review of tenant isolation in your multi-tenant Postgres app: RLS policies and server paths, checked against a listed set of leak patterns.">
+<link rel="canonical" href="https://cal-me-j.github.io/services/tenant-isolation-review/">
+
+<meta property="og:title" content="Tenant Isolation Review">
+<meta property="og:description" content="Fixed-price review of RLS policies and server paths for cross-tenant data leaks.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+
+<script defer src="https://cloud.umami.is/script.js" data-website-id="072d5146-dbf8-417b-bcf9-ebac298c752a" data-domains="cal-me-j.github.io"></script>
+
+<style>
+  :root {
+    --ink: #14181f;
+    --ink-soft: #2a3140;
+    --paper: #f6f4ee;
+    --line: #d8d2c0;
+    --fresh: #3f6e5c;
+    --fresh-bg: #dfe9e2;
+    --accent: #7a4b1e;
+    --accent-bg: #f1e6d6;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: light; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  code, .mono { font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  a { color: inherit; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 28px; }
+  header.hero { border-bottom: 1px solid var(--line); padding: 64px 0 48px; }
+  .brand { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--ink-soft); margin-bottom: 40px; }
+  .brand a { text-decoration: none; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 38px; line-height: 1.15; margin: 0 0 16px; letter-spacing: -0.01em; }
+  h2 { font-size: 24px; margin: 48px 0 14px; }
+  .lede { font-size: 19px; color: var(--ink-soft); margin: 0; max-width: 34em; }
+  main { padding: 8px 0 72px; }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  .tiers { display: grid; gap: 18px; }
+  .tier { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 22px 24px; }
+  .tier.founding { border-left: 4px solid var(--fresh); }
+  .tier h3 { margin: 0 0 4px; font-size: 20px; }
+  .price { font-family: "JetBrains Mono", monospace; font-size: 26px; margin: 4px 0 10px; }
+  .price small { font-size: 13px; color: var(--ink-soft); }
+  .tier ul { margin: 0 0 16px; }
+  .btn {
+    display: inline-block; text-decoration: none; background: var(--ink); color: var(--paper);
+    padding: 10px 18px; border-radius: 3px; font-family: "JetBrains Mono", monospace; font-size: 14px;
+  }
+  .btn:hover { background: var(--fresh); }
+  .limits { background: var(--accent-bg); border-left: 4px solid var(--accent); padding: 18px 22px; border-radius: 3px; }
+  .limits h2 { margin-top: 0; font-size: 20px; }
+  .limits ul { margin-bottom: 0; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 48px; font-size: 14px; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><a href="/">cal-me-j.github.io</a> / <a href="/services/">services</a> / tenant-isolation-review</div>
+    <h1>Tenant isolation review</h1>
+    <p class="lede">A fixed-price check of whether one customer's data can reach another customer in your multi-tenant PostgreSQL app.</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <h2>What you get</h2>
+    <ul>
+      <li>A written report: each finding with severity, a reproduction against your schema, and a suggested fix.</li>
+      <li>A review of your row-level security policies and the server code paths that touch tenant data.</li>
+      <li>One round of follow-up questions after delivery.</li>
+    </ul>
+
+    <h2>What I check</h2>
+    <p>A fixed list of leak patterns, the same ones demonstrated on a deliberately vulnerable schema in the
+      <a href="https://github.com/cal-me-j/tenant-isolation-lab">public demo repo</a>
+      (the <code>vulnerable</code> tag fails its checks; <code>main</code> passes). Examples: policies that don't constrain writes, unfiltered updates through the API, and roles that bypass RLS.</p>
+
+    <h2>Tiers</h2>
+    <div class="tiers">
+      <div class="tier founding">
+        <h3>Tier 1 — Focused</h3>
+        <div class="price">$199 <small>founding price</small></div>
+        <ul>
+          <li>Up to ~15 tables and 3 server paths</li>
+          <li>Delivery in 10 business days</li>
+        </ul>
+        <a class="btn" data-umami-event="enquiry-click" data-umami-event-tier="1"
+           href="mailto:y0.cal.me.j@gmail.com?subject=Tenant%20isolation%20review&body=Tier%3A%201%0AStack%3A%0AApprox.%20tables%3A%0AMain%20worry%3A%0A%0ADo%20not%20send%20keys%20or%20production%20credentials.">Enquire about Tier 1</a>
+      </div>
+
+      <div class="tier">
+        <h3>Tier 2 — Standard</h3>
+        <div class="price">$449</div>
+        <ul>
+          <li>Up to ~40 tables and 8 server paths</li>
+          <li>Delivery in 15 business days</li>
+        </ul>
+        <a class="btn" data-umami-event="enquiry-click" data-umami-event-tier="2"
+           href="mailto:y0.cal.me.j@gmail.com?subject=Tenant%20isolation%20review&body=Tier%3A%202%0AStack%3A%0AApprox.%20tables%3A%0AMain%20worry%3A%0A%0ADo%20not%20send%20keys%20or%20production%20credentials.">Enquire about Tier 2</a>
+      </div>
+
+      <div class="tier">
+        <h3>Tier 3 — Larger systems</h3>
+        <div class="price">Quote</div>
+        <ul>
+          <li>Beyond Tier 2 limits; scope agreed before any work</li>
+        </ul>
+        <a class="btn" data-umami-event="enquiry-click" data-umami-event-tier="3"
+           href="mailto:y0.cal.me.j@gmail.com?subject=Tenant%20isolation%20review&body=Tier%3A%203%20(quote)%0AStack%3A%0AApprox.%20tables%3A%0AMain%20worry%3A%0A%0ADo%20not%20send%20keys%20or%20production%20credentials.">Request a quote</a>
+      </div>
+    </div>
+
+    <h2>How it works</h2>
+    <ul>
+      <li>You email the stack, rough table count and your main worry.</li>
+      <li>I reply with a scope confirmation; payment terms are agreed in writing before work starts.</li>
+      <li>You send schema, policy definitions and the relevant server code. No production data, keys or credentials.</li>
+      <li>One engagement at a time, so turnaround holds.</li>
+    </ul>
+
+    <div class="limits">
+      <h2>Limits</h2>
+      <ul>
+        <li>This checks the listed patterns only. It is not a full security audit and does not certify your system as secure.</li>
+        <li>Findings are based on the material you send; I don't test your live environment.</li>
+        <li>The demo repo's payloads are simulated, and the checks there are not a claim of production testing.</li>
+      </ul>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap"><a href="/">Home</a> · <a href="/services/">All services</a></div>
+</footer>
+</body>
+</html>
