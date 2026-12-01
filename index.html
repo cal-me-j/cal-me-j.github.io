@@ -637,9 +637,12 @@
     }
 
     /* MOBILE */
+    @media (hover: none) {
+      .cursor, .cursor-ring { display: none; }
+    }
     @media (max-width: 768px) {
-      nav { padding: 1rem 1.5rem; }
-      .nav-links { display: none; }
+      nav { padding: 1rem 1.5rem; flex-wrap: wrap; row-gap: 0.5rem; }
+      .nav-links { display: flex; gap: 1.25rem; width: 100%; overflow-x: auto; white-space: nowrap; }
       #hero, section { padding-left: 1.5rem; padding-right: 1.5rem; }
       .about-grid, .contact-inner { grid-template-columns: 1fr; gap: 2rem; }
       .hero-scroll { display: none; }
